@@ -58616,7 +58616,8 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
         if (camAt === 2 && to !== flank) { flank = to; camera.userData.snap = true; }
         const swap = low && crossings(track()).some(c => s > c.s - 0.5 && s < c.s + c.len + 0.1), back = swap ? 0.26 : low ? 0.42 : 0.62; // 낮은 카메라에서는 교차 다리가 차를 가리므로 더 가까이서 내려다본다
         if (to) { // 옆에서 나란히 달린다
-          pace = 20; want.set(p.x + Math.sin(p.h) * 0.52 * to + Math.cos(p.h) * 0.1, z + 0.3, -(p.y - Math.cos(p.h) * 0.52 * to + Math.sin(p.h) * 0.1)); look.set(p.x + Math.cos(p.h) * 0.1, z + 0.02, -(p.y + Math.sin(p.h) * 0.1));
+          pace = 1e4; const far = camera.aspect < 0.8 ? 1.25 : 1; // 늦게 따라가면 빠를 때 차가 화면 밖으로 밀리므로 바로 붙는다. 좁은 화면에서는 조금 멀리
+          want.set(p.x + Math.sin(p.h) * 0.52 * to * far, z + 0.3 * far, -(p.y - Math.cos(p.h) * 0.52 * to * far)); look.set(p.x, z + 0.02, -p.y);
         } else {
         want.set(p.x - Math.cos(p.h) * back, z + (swap ? track().custom ? 0.17 : 0.23 : low ? track().custom ? 0.13 : 0.19 : track().pieces[0].c ? 0.5 : 0.36), -(p.y - Math.sin(p.h) * back));
         look.set(p.x + Math.cos(p.h) * 0.35, z, -(p.y + Math.sin(p.h) * 0.35));
