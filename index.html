@@ -56365,7 +56365,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
   const readSetup = s => { const r = PARTS.map((p, i) => s?.[i] ?? 0); return r.every((o, i) => PARTS[i].options[o]) ? r : zeros(); };
   const level = n => Number.isInteger(n) ? Math.max(0, Math.min(MAX_LEVEL, n)) : 0;
   const newLook = () => ({ shape: FIRST, color: SHELLS[FIRST].color, accent: SHELLS[FIRST].accent, pattern: KIT, number: '', style: {} });
-  const game = { coins: 0, owned: PARTS.map(() => [0]), setup: zeros(), last: zeros(), levels: PARTS.map(p => p.options.map(() => 0)), lastLevels: zeros(), track: 0, tracks: TRACKS.length, unlocked: 1, best: {}, won: [], ghost: {}, showGhost: false, cam: null, guide: 0, season: 1, trophies: CUPS.map(() => false), cup: null, mute: false, did: [], claimed: [], recent: [], round: 0, name: '', duel: '', custom: [], presets: [], look: newLook() };
+  const game = { coins: 0, owned: PARTS.map(() => [0]), setup: zeros(), last: zeros(), levels: PARTS.map(p => p.options.map(() => 0)), lastLevels: zeros(), track: 0, tracks: TRACKS.length, unlocked: 1, best: {}, won: [], ghost: {}, showGhost: false, guide: 0, season: 1, trophies: CUPS.map(() => false), cup: null, mute: false, did: [], claimed: [], recent: [], round: 0, name: '', duel: '', custom: [], presets: [], look: newLook() };
   const MAX_CUSTOM = 12, NAME_MAX = 16, MAX_PRESET = 12;
   /** 저장이나 코드에서 온 꾸미기에서 있는 디자인만 골라 읽는다. */
   function readLook(k, to) {
@@ -56400,7 +56400,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     game.round = Number.isInteger(d.round) && d.round >= 0 && d.round < 1e9 ? d.round : saved ? 1 : 0; // 하던 사람은 바로 새 상대를 만난다
     if (Array.isArray(d.recent)) game.recent = d.recent.filter(q => typeof q === 'string' && q.length < 40).slice(-5);
     for (const k of ['did', 'claimed']) if (Array.isArray(d[k])) game[k] = [...new Set(d[k].filter(q => typeof q === 'string' && q.length < 20))].slice(0, 60);
-    game.mute = d.mute === true; game.showGhost = d.showGhost === true; game.cam = [0, 1, 2, 3].includes(d.cam) ? d.cam : null;
+    game.mute = d.mute === true; game.showGhost = d.showGhost === true;
     game.guide = [0, 1, 2, 3].includes(d.guide) ? d.guide : saved ? 3 : 0; // 하던 사람에게는 첫 안내를 띄우지 않는다
     if (Number.isInteger(d.look?.shape) && !SHELLS[d.look.shape]) localStorage.setItem(KEY + '-hidden-look', JSON.stringify(d.look)); // 빠진 보디를 되살릴 때를 위해 남긴다
     readLook(d.look ?? {}, game.look);
@@ -56555,7 +56555,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
   const scene = new T.Scene();
   scene.background = new T.Color('#1f6b57');
   scene.fog = new T.Fog('#1f6b57', 9, 26);
-  const camera = new T.PerspectiveCamera(45, 1, 0.01, 60);
+  const camera = new T.PerspectiveCamera(45, 1, 0.01, 200);
   const sun = lightRig(scene, 'race');
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -56563,9 +56563,9 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
   scene.add(sun, sun.target);
 
   // 바닥은 모형 만들 때 쓰는 커팅 매트
-  const mat = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshLambertMaterial({ color: '#2a7d66' }));
+  const mat = new T.Mesh(new T.PlaneGeometry(240, 240), new T.MeshLambertMaterial({ color: '#2a7d66' }));
   mat.rotation.x = -Math.PI / 2; mat.position.y = -0.012; mat.receiveShadow = true;
-  const fine = new T.GridHelper(80, 320, '#3d917a', '#3d917a'), bold = new T.GridHelper(80, 64, '#9fd0bd', '#69ad97');
+  const fine = new T.GridHelper(240, 960, '#3d917a', '#3d917a'), bold = new T.GridHelper(240, 192, '#9fd0bd', '#69ad97');
   fine.position.y = -0.010; bold.position.y = -0.008;
   scene.add(mat, fine, bold);
 
@@ -56579,7 +56579,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
       for (let i = 0; i < 4; i++) { g.fillStyle = i % 3 ? tile : color; g.fillRect(i % 2 * 256, (i >> 1) * 256, 256, 256); }
       // 맞물린 톱니: 경계마다 한쪽 색이 이웃 칸으로 조금 넘어간다
       for (let e = 0; e < 512; e += 32) for (const m of [0, 256, 512]) { const own = (e < 256) === (m === 256); g.fillStyle = own ? color : tile; g.fillRect(m - 4, e + 8, 9, 16); g.fillRect(e + 8, m - 4, 16, 9); }
-      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(66, 66); t.anisotropy = 8; mat.material.map = t;
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(198, 198); t.anisotropy = 8; mat.material.map = t;
     }
     mat.material.color.set(tile ? '#ffffff' : color); mat.material.needsUpdate = true;
     fine.visible = bold.visible = plain;
@@ -56646,7 +56646,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     }
   }
 
-  let trackMesh, bounds, roofed = [], walled = [[], []]; // roofed: 0.05 m마다 바로 위에 다른 길이 지나가는지
+  let trackMesh, bounds, roofed = []; // roofed: 0.05 m마다 바로 위에 다른 길이 지나가는지
   function showTrack(track) {
     if (trackMesh) discard(trackMesh);
     trackMesh = new T.Group();
@@ -56691,8 +56691,6 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     const under = Array.from({ length: Math.round(track.length / 0.05) }, (_, i) => pose(track, i * 0.05));
     const flat = under.map((q, i) => ({ ...q, z: track.pieces.findLast(o => o.s <= i * 0.05).loop ? -9 : q.z - q.bank }));
     roofed = flat.map(a => flat.some(b => b.z > a.z + 0.1 && b.z < a.z + 0.6 && Math.hypot(a.x - b.x, a.y - b.y) < 0.42));
-    // 옆 시점의 카메라와 차 사이를 다른 길이 막는지. [오른쪽, 왼쪽]
-    walled = [1, -1].map(d => flat.map((a, i) => { const n = flat.length, c = flat[(i + 1) % n], h = Math.atan2(c.y - a.y, c.x - a.x), x = a.x + Math.sin(h) * 0.45 * d, y = a.y - Math.cos(h) * 0.45 * d; return flat.some((b, j) => Math.min((i - j + n) % n, (j - i + n) % n) > 20 && b.z > a.z - 0.12 && b.z < a.z + 0.7 && Math.hypot(x - b.x, y - b.y) < 0.42); }));
     const clear = (x, y, z, r) => under.every(q => q.z - q.bank > z - 0.12 || Math.hypot(q.x - x, q.y - y) > r);
     const post = (sx, h, sz, x, y, turn) => { const m = new T.Mesh(new T.BoxGeometry(sx, h, sz), new T.MeshLambertMaterial({ color: skin?.post ?? '#ffcb2e' })); m.castShadow = true; m.position.set(x, h / 2 - 0.012, -y); m.rotation.y = turn; trackMesh.add(m); };
     for (let s = 0; s < track.length; s += 0.6) {
@@ -56719,9 +56717,8 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     const box = new T.Box3().setFromObject(trackMesh);
     if (skin) dressArena(track, skin, box, clear);
     const mid = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3());
-    bounds = { mid, size };
     const r = Math.max(size.x, size.z) / 2 + 0.6, sc = sun.shadow.camera;
-    scene.fog.near = r * 2.6; scene.fog.far = r * 7;
+    bounds = { mid, size, haze: r * 2.6 };
     sun.position.copy(mid).add(new T.Vector3(-3, 7, 4).multiplyScalar(r / 4)); sun.target.position.copy(mid);
     Object.assign(sc, { left: -r, right: r, top: r, bottom: -r, near: 0.1, far: r * 5 }); sc.updateProjectionMatrix();
   }
@@ -57589,7 +57586,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
   }
 
   // ── 상태 ──────────────────────────────────────────────
-  let mode = 'garage', race = null, cars = [], camAt = game.cam ?? (calm ? 3 : 0), follow = camAt < 3, rode = false, flank = 1, clock = 0, rate = 1;
+  let mode = 'garage', race = null, cars = [], follow = !calm, clock = 0, rate = 1;
   const track = () => list()[game.track];
   /** i번 차가 s만큼 달렸을 때의 자세. 레인 교차 구간에서는 옆으로 옮겨 가고, up은 다리 위 높이, climb은 다리의 오르내림. 기록 차(4번)는 내 레인을 함께 달린다. */
   function spot(tr, s, i) {
@@ -58554,13 +58551,12 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     draft = [...game.setup]; swapFrom = null; race = null; if (cupping()) toLeg();
     setCars([draft]); refresh(); camera.userData.snap = true; show('garage');
   }
-  const CAMS = ['뒤', '차 위', '옆', '전체']; // 경기 중 시점. 저장이 차례 번호를 쓴다
-  const camLabel = () => { $('cam').textContent = `시점: ${CAMS[camAt]}`; $('cam').setAttribute('aria-label', `시점 바꾸기, 지금 ${CAMS[camAt]}`); };
+  const camLabel = () => { $('cam').textContent = follow ? '전체 보기' : '내 차 보기'; };
   $('start').onclick = $('again').onclick = start;
   $('back').onclick = garage;
   $('next').onclick = () => { game.track = nextTrack(); save(); tab = tabOf(track()); showTrack(track()); garage(); $('start').focus(); };
   $('skip').onclick = finish;
-  $('cam').onclick = () => { game.cam = camAt = (camAt + 1) % CAMS.length; follow = camAt < 3; camera.userData.snap = true; save(); camLabel(); };
+  $('cam').onclick = () => { follow = !follow; camLabel(); };
   $('rate').onclick = () => { rate = 3 - rate; $('rate').textContent = rate === 1 ? '2배속' : '보통 속도'; };
   const ghostLabel = () => { $('ghost').textContent = game.showGhost ? '기록 차 숨기기' : '기록 차 보기'; };
   $('ghost').onclick = () => { game.showGhost = !game.showGhost; save(); ghostLabel(); };
@@ -58588,7 +58584,7 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
 
   const want = new T.Vector3(), look = new T.Vector3(), lookNow = new T.Vector3();
   function moveCamera(dt) {
-    const car = cars[0]; let pace = 7, ride = false; // ride: 카메라가 차에 붙어 있다
+    const car = cars[0]; let haze = bounds.haze;
     if (mode === 'garage') {
       const p=car.position, top=garageView==='top', sideOn=garageView==='side';
       const a=(garageView==='spin'?clock*.25+.9:sideOn||top?Math.PI/2:.68)-car.rotation.y;
@@ -58603,32 +58599,24 @@ window.BODIES2=[{"slot":0,"name":"윙","mark":"WING","badge":[48,0,3],"color":"#
     } else if (follow && mode === 'race') {
       const run = race.runs[0], p = pose(track(), run.now ?? 0, laneAt(track(), 1, run.now ?? 0).x * LANE * 0.7), z = (run.z ?? 0) + p.bank;
       const s = (run.now ?? 0) % track().length, loop = track().pieces.find(o => o.loop && s > o.s - 0.6 && s < o.s + o.len + 0.1), n = roofed.length, i = Math.floor(s / 0.05);
-      const gone = sample(run, race.t).after;
-      if (camAt === 1 && !loop && !(gone && run.derail)) { // 지붕 바로 위에서 앞을 본다
-        ride = true; car.updateMatrixWorld(); want.set(-0.045, 0.1, 0); car.localToWorld(want); look.set(0.5, -0.03, 0); car.localToWorld(look);
-      } else if (loop) { // 루프는 옆에서 전체를 본다
+      if (loop) { // 루프는 옆에서 전체를 본다
         const e = pose(track(), loop.s + loop.len / 2), side = -1.15, back = 0.75;
         want.set(e.x - Math.cos(e.h) * back - Math.sin(e.h) * side, 0.5, -(e.y - Math.sin(e.h) * back + Math.cos(e.h) * side)); look.set(e.x, loop.loop * 0.9, -e.y);
       } else {
         // 다리 밑이나 나선 아래층에서는 천장에 가리지 않게 낮고 가까이 따라간다
-        let low = false; const shut = [false, false]; for (let j = -16; j < 30; j++) { const q = (i + j + n) % n; low ||= roofed[q]; shut[0] ||= walled[0][q]; shut[1] ||= walled[1][q]; }
-        const to = camAt !== 2 || low || (shut[0] && shut[1]) ? 0 : shut[0] ? -1 : shut[1] ? 1 : flank || 1; // 옆 시점: 1 오른쪽, -1 왼쪽, 0 막혀서 뒤에서 본다
-        if (camAt === 2 && to !== flank) { flank = to; camera.userData.snap = true; }
+        let low = false; for (let j = -16; j < 30; j++) low ||= roofed[(i + j + n) % n];
         const swap = low && crossings(track()).some(c => s > c.s - 0.5 && s < c.s + c.len + 0.1), back = swap ? 0.26 : low ? 0.42 : 0.62; // 낮은 카메라에서는 교차 다리가 차를 가리므로 더 가까이서 내려다본다
-        if (to) { // 옆에서 나란히 달린다
-          pace = 1e4; const far = camera.aspect < 0.8 ? 1.25 : 1; // 늦게 따라가면 빠를 때 차가 화면 밖으로 밀리므로 바로 붙는다. 좁은 화면에서는 조금 멀리
-          want.set(p.x + Math.sin(p.h) * 0.52 * to * far, z + 0.3 * far, -(p.y - Math.cos(p.h) * 0.52 * to * far)); look.set(p.x, z + 0.02, -p.y);
-        } else {
         want.set(p.x - Math.cos(p.h) * back, z + (swap ? track().custom ? 0.17 : 0.23 : low ? track().custom ? 0.13 : 0.19 : track().pieces[0].c ? 0.5 : 0.36), -(p.y - Math.sin(p.h) * back));
         look.set(p.x + Math.cos(p.h) * 0.35, z, -(p.y + Math.sin(p.h) * 0.35));
-        }
       }
-      if (gone && !ride) look.copy(car.position);
+      if (sample(run, race.t).after) look.copy(car.position);
     } else {
       const { mid, size } = bounds, d = Math.max(size.z + 0.8, (size.x + 0.8) / camera.aspect) * 1.12 / 2 / Math.tan(Math.PI / 8);
       want.set(mid.x, d * 0.86, mid.z + d * 0.55); look.copy(mid);
+      haze = Math.max(haze, want.distanceTo(mid) + size.length() / 2); // 세로 화면에서는 카메라가 멀리 물러나므로 안개를 트랙 뒤로 민다
     }
-    const k = camera.userData.snap || ride || rode ? 1 : 1 - Math.exp(-pace * dt); rode = ride; // 차에 붙었다 떨어질 때는 장면을 끊어 바꾼다
+    scene.fog.near = haze; scene.fog.far = haze * 2.7;
+    const k = camera.userData.snap ? 1 : 1 - Math.exp(-7 * dt);
     camera.userData.snap = false;
     camera.position.lerp(want, k); lookNow.lerp(look, k); camera.lookAt(lookNow);
     if (jolt > 0.02 && !calm && follow && mode === 'race') { const j = jolt * 0.012; camera.position.x += (Math.random() - 0.5) * j; camera.position.y += (Math.random() - 0.5) * j; }
